@@ -16,6 +16,8 @@ export interface Endpoint {
 
 const RETRIES = 8;
 const LONGEST_WAIT = 60_000;
+/** A busy service can leave a request open for good. */
+const TIME_LIMIT = 180_000;
 
 export function compatible(
   model: string,
@@ -29,17 +31,19 @@ export function compatible(
   const messages: object[] = [{ role: 'system', content: systemFor(coordinates) }];
   let pending: string | null = null;
 
-  /** One request. Null means a fault that may pass. */
-  async function send(body: object): Promise<Response | null> {
+  /** One request. Null means that no full answer came. */
+  async function send(body: object): Promise<{ status: number; text: string } | null> {
     try {
-      return await fetch(`${url.replace(/\/$/, '')}/chat/completions`, {
+      const response = await fetch(`${url.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           ...(key ? { authorization: `Bearer ${key}` } : {}),
         },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(TIME_LIMIT),
       });
+      return { status: response.status, text: await response.text() };
     } catch {
       return null;
     }
@@ -48,14 +52,13 @@ export function compatible(
   async function post(body: object): Promise<any> {
     for (let attempt = 0; ; attempt++) {
       const response = await send(body);
-      if (response?.ok) return response.json();
+      if (response?.status === 200) return JSON.parse(response.text);
       const temporary = !response || response.status === 429 || response.status >= 500;
-      if (!temporary || attempt === RETRIES) {
-        const reason = response
-          ? `${response.status} ${(await response.text()).slice(0, 300)}`
-          : 'the service cannot be reached';
-        throw new Error(`${model}: ${reason}`);
-      }
+      const reason = response
+        ? `${response.status} ${response.text.slice(0, 600)}`
+        : 'the service cannot be reached';
+      if (!temporary || attempt === RETRIES) throw new Error(`${model}: ${reason}`);
+      console.error(`${model}: trying again after ${reason.replaceAll(/\s+/g, ' ').slice(0, 160)}`);
       await wait(Math.min(LONGEST_WAIT, pause * 2 ** attempt));
     }
   }
