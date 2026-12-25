@@ -109,3 +109,10 @@ export function monthGrid(month: string): (string | null)[] {
 export function weekday(date: string): number {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
+
+/** Reads a typed amount. Accepts commas and Arabic-Indic digits. */
+export function toNumber(text: string): number {
+  const western = text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const clean = western.replace(/[,٬\s]/g, '');
+  return /^\d+$/.test(clean) ? Number(clean) : Number.NaN;
+}

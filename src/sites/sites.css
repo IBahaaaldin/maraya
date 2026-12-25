@@ -479,3 +479,56 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+.stage.clinic {
+  --accent: #1f6f78;
+  --page: #f4f8f8;
+  --line: #d3dfe0;
+}
+.stage.gov {
+  --accent: #24513a;
+  --page: #f6f7f4;
+  --line: #d8ddd3;
+}
+.stage.bank {
+  --accent: #2f3f8f;
+  --page: #f5f6fa;
+  --line: #d7daea;
+}
+.stage .push {
+  flex: 1;
+}
+.stage .grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.stage .card p {
+  flex: 1;
+  color: var(--soft);
+}
+.stage .row .select {
+  flex: 1;
+}
+.stage .row .select-box {
+  min-inline-size: 0;
+}
+.stage .approved {
+  color: #23673c;
+}
+.stage .rejected {
+  color: #a3271b;
+}
+.stage .planner {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.stage .planner button {
+  block-size: 38px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  text-align: center;
+}
+.stage .planner .on {
+  background: var(--accent);
+  color: var(--on-accent);
+}

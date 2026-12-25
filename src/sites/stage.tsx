@@ -12,7 +12,7 @@ export function Stage(props: {
   send(action: ShellAction<Action>): void;
 }) {
   const { site, condition, shell, send } = props;
-  const { View } = SITES[site]!;
+  const { View } = SITES[site];
   const setOpen = (id: string | null) => send({ type: 'ui/open', id } as ShellAction<Action>);
   return (
     <UiContext.Provider value={{ ...condition, open: shell.open, setOpen }}>

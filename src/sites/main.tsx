@@ -24,7 +24,7 @@ if (task) {
   const root = document.getElementById('app')!;
   const send = (action: ShellAction<Action>) => {
     state.log.push(action);
-    state.shell = step(SITES[task.site]!.logic, state.shell, action);
+    state.shell = step(SITES[task.site].logic, state.shell, action);
     draw();
   };
   const draw = () =>

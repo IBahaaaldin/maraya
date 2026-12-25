@@ -404,3 +404,42 @@ export function Calendar(props: {
     </div>
   );
 }
+
+export function Header<P extends string>(props: {
+  brand: string;
+  pages: Record<P, Text>;
+  page: string;
+  onGo(page: P): void;
+}) {
+  const { t } = useUi();
+  return (
+    <header>
+      <strong class="brand">{props.brand}</strong>
+      <nav>
+        {(Object.keys(props.pages) as P[]).map((id) => (
+          <Button key={id} c={`nav:${id}`} kind="quiet" onClick={() => props.onGo(id)}>
+            {t(props.pages[id])}
+          </Button>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
+export function Done(props: { title: string; back: string; onBack(): void }) {
+  return (
+    <section class="narrow panel done">
+      <h1>{props.title}</h1>
+      <Button c="done:back" onClick={props.onBack}>
+        {props.back}
+      </Button>
+    </section>
+  );
+}
+
+/** Turns a record of names into options. */
+export function useOptions() {
+  const { t } = useUi();
+  return (names: Record<string, Text>): Option[] =>
+    Object.entries(names).map(([id, text]) => ({ id, label: t(text) }));
+}
