@@ -16,7 +16,7 @@ import {
 const SPECIALTIES = {
   children: { en: 'Children', ar: 'طب الأطفال' },
   skin: { en: 'Skin', ar: 'الجلدية' },
-  teeth: { en: 'Teeth', ar: 'الأسنان' },
+  teeth: { en: 'Dentistry', ar: 'الأسنان' },
   heart: { en: 'Heart', ar: 'القلب' },
 } satisfies Record<string, Text>;
 type Specialty = keyof typeof SPECIALTIES;
@@ -241,7 +241,7 @@ const W = {
   all: { en: 'All specialties', ar: 'كل التخصصات' },
   speaks: { en: 'Speaks', ar: 'يتحدث' },
   fee: { en: 'Fee', ar: 'الرسوم' },
-  soon: { en: 'Soon available', ar: 'أقرب المواعيد' },
+  soon: { en: 'Next appointments', ar: 'أقرب المواعيد' },
   other: { en: 'Choose another date', ar: 'اختر تاريخاً آخر' },
   pick: { en: 'Pick a date and time', ar: 'اختر التاريخ والوقت' },
   times: { en: 'Available times', ar: 'الأوقات المتاحة' },
@@ -345,6 +345,10 @@ function Doctors({ s, send }: Props) {
 
 function Pick({ s, send }: Props) {
   const { t } = useUi();
+  // The calendar must not offer anything before the dates in the list of doctors.
+  const firstDay = doctor(s.doctor)
+    .soon.map(([date]) => date)
+    .sort()[0]!;
   return (
     <section class="stack">
       <h1>{`${t(W.pick)}: ${t(doctor(s.doctor).name)}`}</h1>
@@ -356,7 +360,7 @@ function Pick({ s, send }: Props) {
             first="2026-11"
             last="2027-02"
             value={s.date}
-            isFree={(d) => d > TODAY && weekday(d) < 5}
+            isFree={(d) => d >= firstDay && weekday(d) < 5}
             onMonth={(month) => send({ type: 'month', month })}
             onPick={(date) => send({ type: 'date', date })}
           />

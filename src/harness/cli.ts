@@ -9,13 +9,15 @@ import { agentFor, costOf } from './models.ts';
 import { runTask } from './run.ts';
 import { type Estimate, summarise } from './stats.ts';
 import type { Run } from './types.ts';
+import { benchmarkVersion } from './version.ts';
 
 const HELP = `Usage: npm run bench -- --model <name> [options]
 
   --model    A Claude model, "random", or a name your MARAYA_BASE_URL service knows
   --tasks    Only tasks whose name starts with this, for example "shop"
   --reps     Tries per task and version (default 1)
-  --budget   Stop starting new runs after this many US dollars (default 5)
+  --budget   Stop starting new runs when this model has cost this many US dollars in total,
+             earlier runs included (default 5)
   --workers  Runs at the same time (default 4)
   --out      Folder for the results (default "results")
 
@@ -54,6 +56,13 @@ async function main() {
 
   const folder = join(args.out, model.replaceAll(/[^\w.-]/g, '_'));
   mkdirSync(folder, { recursive: true });
+  const version = benchmarkVersion();
+  const earlier = readRuns(folder);
+  if (earlier.some((r) => r.version !== version)) {
+    throw new Error(
+      `${folder} has runs from another version of the benchmark. Move or delete them first.`,
+    );
+  }
   const jobs: { task: string; condition: Condition; rep: number; file: string }[] = [];
   for (let rep = 1; rep <= whole('reps'); rep++) {
     for (const { id } of tasks) {
@@ -65,7 +74,7 @@ async function main() {
   }
   console.log(`${model}: ${jobs.length} runs to do.`);
 
-  let spent = 0;
+  let spent = earlier.reduce((sum, r) => sum + (r.cost ?? 0), 0);
   let failure: unknown = null;
   const studio = await openStudio();
   const work = async () => {
@@ -73,7 +82,7 @@ async function main() {
       const { file, ...job } = jobs.shift()!;
       const name = `${job.task} ${conditionId(job.condition)} #${job.rep}`;
       try {
-        const run = await runTask(studio, agentFor(model, name), { model, ...job });
+        const run = await runTask(studio, agentFor(model, name), { model, version, ...job });
         const cost = costOf(model, run.usage);
         spent += cost ?? 0;
         writeFileSync(file, `${JSON.stringify({ ...run, cost })}\n`);
@@ -90,15 +99,18 @@ async function main() {
     await studio.close();
   }
   if (jobs.length && !failure) console.log(`Stopped at the budget with ${jobs.length} runs left.`);
-  console.log(`Spent about $${spent.toFixed(2)}.`);
+  console.log(`This model has cost about $${spent.toFixed(2)} in total.`);
   report(folder);
   if (failure) throw failure;
 }
 
-function report(folder: string) {
-  const runs = readdirSync(folder)
+const readRuns = (folder: string) =>
+  readdirSync(folder)
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8')) as Run);
+
+function report(folder: string) {
+  const runs = readRuns(folder);
   if (!runs.length) return;
   let s: ReturnType<typeof summarise>;
   try {
@@ -110,7 +122,7 @@ function report(folder: string) {
   const percent = (n: number) => `${(n * 100).toFixed(1)}%`;
   const effect = (e: Estimate) => {
     const sign = (n: number) => `${n > 0 ? '+' : ''}${(n * 100).toFixed(1)}`;
-    return `${sign(e.value)} points (95% interval ${sign(e.low)} to ${sign(e.high)})`;
+    return `${sign(e.value)} points (95% interval ${sign(e.low)} to ${sign(e.high)}${e.p === undefined ? '' : `, p = ${e.p.toFixed(3)}`})`;
   };
   console.log(`\n${s.tasks} tasks, ${s.runs} runs`);
   console.table(
@@ -127,6 +139,7 @@ function report(folder: string) {
   );
   console.log(`Arabic instead of English:         ${effect(s.language)}`);
   console.log(`Right-to-left instead of left-to-right: ${effect(s.layout)}`);
+  console.log(`Extra layout effect in Arabic (not a hypothesis): ${effect(s.interaction)}`);
   if (s.directional)
     console.log(`Extra layout effect on directional tasks: ${effect(s.directional)}`);
 }

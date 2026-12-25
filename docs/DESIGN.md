@@ -32,16 +32,21 @@ Four sites (a shop, a clinic, a government portal, a bank), five tasks each: 20 
 - A 1280 x 800 window. The agent sees screenshots only: no page code, no labels.
 - The same tools, step limit (30) and system prompt for every model. The prompt never mentions Arabic,
   mirroring or direction.
-- No fallback to another model. If a model refuses, that run is a refusal and counts as a failure. A fault in
-  the network is not a run: nothing is saved and it is tried again.
+- No fallback to another model. If a model refuses, that run counts as a failure, whatever it did before.
+- A run that ends without calling `done` (out of steps, no action, or an answer that was cut off) is still
+  graded on its data, so it can pass. Refused and cut-off runs are also reported for each version.
+- A fault in the network is not a run. Nothing is saved, and the next command does it again.
+- Claude models run at `medium` effort. Other services use their own default, which is not always comparable.
 
 ## Measures
 
 1. **Success** (primary): the final data of the site matches what the task asked for, and nothing else was
    changed. Code decides this, never a model.
-2. **Steps** used on successful runs.
+2. **Steps** used on successful runs, compared only over tasks passed in all four versions.
 3. **Mirror misses**: clicks that hit no control, although the same point reflected left-to-right would have
    hit one. Such misses also happen by chance, so only the difference between the two layouts means anything.
+   A click aimed at the unmirrored place often lands on a different control, such as "previous" for "next", and
+   is then not counted. The number is therefore a lower limit.
 
 ## Hypotheses
 
@@ -57,6 +62,17 @@ A result of "no difference" will be published in the same place as any other res
 Each task appears in all four versions, so comparisons are made within a task. Effects are differences in
 success rate, with 95% intervals from a bootstrap that resamples whole tasks. Twenty tasks can only detect
 large effects; the interval is always shown next to the number.
+
+The interval does not decide whether an effect is real, because with twenty tasks it is a little too narrow.
+A test does:
+
+- H1 and H2: a sign-flip test over tasks (two-sided).
+- H3: a permutation test that deals out the "directional" label again at random.
+- Holm's correction over the three, for each model. An effect counts as real when the corrected p is below 0.05.
+  There is no correction across models.
+
+The report also shows how much larger the layout effect is in Arabic than in English. It explains cases where
+only the Arabic, right-to-left version fails. It is not a hypothesis and is not tested.
 
 ## Checks on the benchmark itself
 
@@ -82,6 +98,11 @@ As far as these three papers say, none changes the direction of a page while kee
 
 - The sites are small and invented. They are cleaner than real Arabic sites, so real gaps may be larger.
 - Language covers reading the page and understanding the instruction. This design does not separate those two.
+- The system prompt, the tool descriptions and the error messages are in English in all four versions.
+- Some services shrink images before the model sees them, which can shift its clicks. Check that a model can
+  click accurately before trusting its scores.
+- The Arabic was written with the help of AI and checked by an AI reviewer. A native speaker's review of all
+  twenty instructions is still to be done.
 - Dialects, Arabic-Indic digits and poorly mirrored sites are not covered.
 
 ## Changes since the first version
@@ -92,3 +113,6 @@ All made before any model was run.
 - Wrote down how refusals and network faults are counted.
 - Added a player that clicks at random, to show how many mirror misses happen by chance.
 - Added related work.
+- After an independent review: added the significance tests, the Arabic layout estimate and the rule for
+  comparing steps; made "earliest appointment" in `clinic-find` unambiguous; merged equal items in the cart;
+  accepted Arabic-Indic digits everywhere; stamped every run with a version.

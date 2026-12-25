@@ -21,9 +21,10 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
   const messages: object[] = [{ role: 'system', content: SYSTEM }];
   let pending: string | null = null;
 
-  async function post(body: object): Promise<any> {
-    for (let attempt = 0; ; attempt++) {
-      const response = await fetch(`${url.replace(/\/$/, '')}/chat/completions`, {
+  /** One request. Null means a fault that may pass. */
+  async function send(body: object): Promise<Response | null> {
+    try {
+      return await fetch(`${url.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -31,10 +32,21 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
         },
         body: JSON.stringify(body),
       });
-      if (response.ok) return response.json();
-      const temporary = response.status === 429 || response.status >= 500;
+    } catch {
+      return null;
+    }
+  }
+
+  async function post(body: object): Promise<any> {
+    for (let attempt = 0; ; attempt++) {
+      const response = await send(body);
+      if (response?.ok) return response.json();
+      const temporary = !response || response.status === 429 || response.status >= 500;
       if (!temporary || attempt === RETRIES) {
-        throw new Error(`${model}: ${response.status} ${(await response.text()).slice(0, 300)}`);
+        const reason = response
+          ? `${response.status} ${(await response.text()).slice(0, 300)}`
+          : 'the service cannot be reached';
+        throw new Error(`${model}: ${reason}`);
       }
       await wait(pause * 2 ** attempt);
     }
@@ -61,17 +73,23 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
       cacheRead,
       cacheWrite: 0,
     };
-    if (message.refusal) return { call: null, refused: true, usage };
-    if (!use) return { call: null, usage };
+    const served = answer.model;
+    if (message.refusal) return { call: null, refused: true, usage, served };
+    if (answer.choices[0].finish_reason === 'length') {
+      return { call: null, cutOff: true, usage, served };
+    }
+    if (!use) return { call: null, usage, served };
     pending = use.id;
     let input: unknown;
     try {
       input = JSON.parse(use.function.arguments || '{}');
     } catch {
-      return { call: null, invalid: 'The arguments were not valid JSON.', usage };
+      return { call: null, invalid: 'The arguments were not valid JSON.', usage, served };
     }
     const call = readCall(use.function.name, input);
-    return typeof call === 'string' ? { call: null, invalid: call, usage } : { call, usage };
+    return typeof call === 'string'
+      ? { call: null, invalid: call, usage, served }
+      : { call, usage, served };
   }
 
   return {

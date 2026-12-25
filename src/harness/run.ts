@@ -29,22 +29,24 @@ async function perform(page: Page, call: Call) {
 export async function runTask(
   studio: Studio,
   agent: Agent,
-  options: { model: string; task: string; condition: Condition; rep: number },
+  options: { model: string; version: string; task: string; condition: Condition; rep: number },
 ): Promise<Omit<Run, 'cost'>> {
-  const { model, condition, rep } = options;
+  const { model, version, condition, rep } = options;
   const task = findTask(options.task)!;
   const page = await studio.open(task.id, condition);
   const usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   const steps: Step[] = [];
+  const served = new Set<string>();
   const look = async () => (await page.screenshot({ type: 'png' })).toString('base64');
   try {
     let ending: Ending = 'step-limit';
     let reply = await agent.begin(task.instruction[condition.lang], await look());
     while (true) {
       for (const k of Object.keys(usage) as (keyof Usage)[]) usage[k] += reply.usage[k];
+      if (reply.served) served.add(reply.served);
       const { call } = reply;
       if (!call && !reply.invalid) {
-        ending = reply.refused ? 'refused' : 'no-action';
+        ending = reply.refused ? 'refused' : reply.cutOff ? 'cut-off' : 'no-action';
         break;
       }
       const step: Step = {
@@ -71,10 +73,12 @@ export async function runTask(
     const problems = grade(task, shell);
     return {
       model,
+      version,
+      served: [...served],
       task: task.id,
       ...condition,
       rep,
-      passed: problems.length === 0,
+      passed: problems.length === 0 && ending !== 'refused',
       problems,
       ending,
       steps,

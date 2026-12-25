@@ -49,11 +49,14 @@ export async function openStudio(): Promise<Studio> {
 export const readRun = (page: Page): Promise<{ shell: Shell<any>; log: ShellAction<Action>[] }> =>
   page.evaluate(() => ({ shell: window.maraya.shell, log: window.maraya.log }));
 
-/** The control under a point, or null when a click there would do nothing. */
+/** The control a click at a point would use, or null when it would do nothing. */
 export const controlAt = (page: Page, x: number, y: number): Promise<string | null> =>
   page.evaluate(
     ([x, y]) => {
-      const hit = document.elementFromPoint(x!, y!)?.closest<HTMLElement>('[data-c]');
+      const under = document.elementFromPoint(x!, y!);
+      const hit =
+        under?.closest<HTMLElement>('[data-c]') ??
+        under?.closest('label')?.querySelector<HTMLElement>('[data-c]');
       return hit && !hit.matches(':disabled') ? hit.dataset.c! : null;
     },
     [x, y],

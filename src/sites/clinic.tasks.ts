@@ -74,8 +74,8 @@ export const clinicTasks: Task<ClinicRecord, ClinicAction>[] = [
     site: 'clinic',
     directional: false,
     instruction: {
-      en: "Find a children's doctor who speaks Hindi and book the earliest appointment shown for that doctor.",
-      ar: 'ابحث عن طبيب أطفال يتحدث الهندية، واحجز أقرب موعد معروض عند هذا الطبيب.',
+      en: "Find a children's doctor who speaks Hindi and book the earliest of that doctor's next appointments.",
+      ar: 'ابحث عن طبيب أطفال يتحدث الهندية، واحجز الأبكر بين أقرب المواعيد لديه.',
     },
     goal: (r) => ({ ...r, visits: [...r.visits, booked('priya', '2026-11-04', '09:00')] }),
     solution: tap('specialty', 'specialty:children', 'quick:priya:2026-11-04'),

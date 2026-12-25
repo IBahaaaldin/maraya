@@ -11,7 +11,7 @@ const picture = (data: string): Anthropic.ImageBlockParam => ({
  * Talks to Claude. There is no fallback model on purpose: a refusal is recorded as a refusal,
  * so that a score never belongs to a different model.
  */
-export function claude(model: string, client = new Anthropic()): Agent {
+export function claude(model: string, client = new Anthropic({ maxRetries: 5 })): Agent {
   const messages: Anthropic.MessageParam[] = [];
   let pending: string | null = null;
 
@@ -38,12 +38,16 @@ export function claude(model: string, client = new Anthropic()): Agent {
       cacheRead: u.cache_read_input_tokens ?? 0,
       cacheWrite: u.cache_creation_input_tokens ?? 0,
     };
-    if (response.stop_reason === 'refusal') return { call: null, refused: true, usage };
+    const served = response.model;
+    if (response.stop_reason === 'refusal') return { call: null, refused: true, usage, served };
+    if (response.stop_reason === 'max_tokens') return { call: null, cutOff: true, usage, served };
     const use = response.content.find((b) => b.type === 'tool_use');
-    if (response.stop_reason !== 'tool_use' || !use) return { call: null, usage };
+    if (response.stop_reason !== 'tool_use' || !use) return { call: null, usage, served };
     pending = use.id;
     const call = readCall(use.name, use.input);
-    return typeof call === 'string' ? { call: null, invalid: call, usage } : { call, usage };
+    return typeof call === 'string'
+      ? { call: null, invalid: call, usage, served }
+      : { call, usage, served };
   }
 
   return {

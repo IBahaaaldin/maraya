@@ -12,7 +12,7 @@ import { runTask } from '../src/harness/run.ts';
 import { readCall, STEP_LIMIT } from '../src/harness/tools.ts';
 import type { Agent } from '../src/harness/types.ts';
 
-type Use = { name: string; input: object } | 'text' | 'refuse' | 'busy';
+type Use = { name: string; input: object } | 'text' | 'refuse' | 'busy' | 'long' | 'drop';
 
 let studio: Studio;
 const servers: Server[] = [];
@@ -35,6 +35,7 @@ async function service(shape: (use: Use, n: number) => object, uses: Use[]) {
     request.on('end', () => {
       requests.push(JSON.parse(body));
       const use = uses[Math.min(requests.length, uses.length) - 1]!;
+      if (use === 'drop') return request.socket.destroy();
       response.writeHead(use === 'busy' ? 503 : 200, { 'content-type': 'application/json' });
       response.end(JSON.stringify(use === 'busy' ? {} : shape(use, requests.length)));
     });
@@ -53,7 +54,14 @@ const asClaude = (use: Use, n: number) => ({
     typeof use === 'string'
       ? [{ type: 'text', text: 'Hello' }]
       : [{ type: 'tool_use', id: `use_${n}`, ...use }],
-  stop_reason: use === 'refuse' ? 'refusal' : use === 'text' ? 'end_turn' : 'tool_use',
+  stop_reason:
+    use === 'long'
+      ? 'max_tokens'
+      : use === 'refuse'
+        ? 'refusal'
+        : use === 'text'
+          ? 'end_turn'
+          : 'tool_use',
   usage: {
     input_tokens: 10,
     output_tokens: 5,
@@ -62,8 +70,10 @@ const asClaude = (use: Use, n: number) => ({
   },
 });
 const asCompatible = (use: Use, n: number) => ({
+  model: 'claude-test',
   choices: [
     {
+      finish_reason: use === 'long' ? 'length' : 'stop',
       message: {
         role: 'assistant',
         content: null,
@@ -89,10 +99,11 @@ const asCompatible = (use: Use, n: number) => ({
   },
 });
 
-const go = (agent: Agent) =>
+const go = (agent: Agent, task = 'shop-review') =>
   runTask(studio, agent, {
     model: 'm',
-    task: 'shop-review',
+    version: 'v',
+    task,
     condition: { lang: 'ar', dir: 'rtl' },
     rep: 1,
   });
@@ -121,7 +132,7 @@ describe.each(KINDS)('$kind', ({ shape, agent }) => {
     expect(run.steps.map((s) => s.call.name)).toEqual(['click', 'invalid', 'done']);
     expect(run.steps[0]).toMatchObject({ hit: 'nav:cart', reflected: null, actions: 1 });
     expect(run.log).toEqual([{ type: 'go', page: 'cart' }]);
-    expect(run).toMatchObject({ ending: 'done', passed: false });
+    expect(run).toMatchObject({ ending: 'done', passed: false, served: ['claude-test'] });
     expect(run.usage).toMatchObject({ input: 30, output: 15, cacheRead: 300 });
     expect(requests).toHaveLength(3);
     const first = JSON.stringify(requests[0]);
@@ -134,6 +145,16 @@ describe.each(KINDS)('$kind', ({ shape, agent }) => {
     expect((await go(agent(talks.url))).ending).toBe('no-action');
     const refuses = await service(shape, ['refuse']);
     expect((await go(agent(refuses.url))).ending).toBe('refused');
+  });
+
+  test('tells a cut-off answer apart from giving up', async () => {
+    const { url } = await service(shape, ['long']);
+    expect((await go(agent(url))).ending).toBe('cut-off');
+  });
+
+  test('tries again when the connection drops', async () => {
+    const { url } = await service(shape, ['drop', { name: 'done', input: {} }]);
+    expect((await go(agent(url))).ending).toBe('done');
   });
 
   test('tries again when the service is busy', async () => {
@@ -161,4 +182,22 @@ test('cost counts cached tokens at their own price', () => {
   const usage = { input: 1e6, output: 1e6, cacheRead: 1e6, cacheWrite: 1e6 };
   expect(costOf('claude-opus-5-6', usage)).toBeCloseTo(4 + 20 + 0.2 + 5);
   expect(costOf('unknown', usage)).toBeNull();
+});
+
+test('a run that does the task and then refuses is a failure', async () => {
+  const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+  const page = await studio.open('clinic-cancel', { lang: 'ar', dir: 'rtl' });
+  const middle = async (id: string) => {
+    const b = (await page.locator(`[data-c="${id}"]`).boundingBox())!;
+    return { name: 'click' as const, x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const first = await middle('nav:visits');
+  await page.locator('[data-c="nav:visits"]').click();
+  const calls = [first, await middle('cancel:v3')];
+  const reply = async () => {
+    const call = calls.shift() ?? null;
+    return { call, refused: !call, usage };
+  };
+  const run = await go({ begin: reply, next: reply }, 'clinic-cancel');
+  expect(run).toMatchObject({ problems: [], ending: 'refused', passed: false });
 });

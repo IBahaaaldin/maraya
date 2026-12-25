@@ -1,5 +1,6 @@
 /** The numbers from docs/DESIGN.md: success in the four versions, and the two effects. */
 import type { Estimate, Summary } from '../harness/stats.ts';
+import { nameOf } from './frame.tsx';
 import type { ModelResult } from './results.plugin.ts';
 
 const percent = (n: number) => `${Math.round(n * 100)}%`;
@@ -16,6 +17,7 @@ const ROWS = [
     kind: 'extra',
     name: 'Extra layout effect on sliders, calendars, pagers and stars',
   },
+  { key: 'interaction', kind: 'extra', name: 'Extra layout effect in Arabic' },
 ] as const;
 
 /** An interval that leaves out zero is a real difference. Otherwise it may be chance. */
@@ -40,7 +42,7 @@ function Effects({ summary }: { summary: Summary }) {
             <i class="dot" style={{ left: x(e.value) }} />
           </div>
           <small>
-            95% interval {points(e.low)} to {points(e.high)}. {reading(e)}.
+            95% interval {points(e.low)} to {points(e.high)}. {reading(e)}
           </small>
         </div>
       ))}
@@ -54,13 +56,17 @@ function Effects({ summary }: { summary: Summary }) {
 }
 
 function Score({ model, summary }: { model: string; summary: Summary }) {
+  const stopped = summary.cells.flatMap((c) => [
+    ...(c.refused ? [`${c.refused} refused in ${nameOf(c.condition)}`] : []),
+    ...(c.cutOff ? [`${c.cutOff} cut off in ${nameOf(c.condition)}`] : []),
+  ]);
   const cell = (id: string) => {
     const c = summary.cells.find((x) => x.id === id)!;
     return (
       <td style={{ '--fill': percent(c.success) }} key={id}>
         <b>{percent(c.success)}</b>
         <small>
-          {c.steps === null ? 'never finished' : `${c.steps.toFixed(1)} steps`}
+          {c.steps === null ? 'no steps to compare' : `${c.steps.toFixed(1)} steps`}
           <br />
           {(c.misses * 100).toFixed(1)}% mirror misses
         </small>
@@ -73,6 +79,14 @@ function Score({ model, summary }: { model: string; summary: Summary }) {
       <p class="soft">
         {percent(summary.success)} of tasks passed. {summary.tasks} tasks, {summary.runs} runs.
       </p>
+      {summary.stepTasks > 0 && (
+        <p class="soft">
+          Steps compare the {summary.stepTasks} tasks that were passed in all four versions.
+        </p>
+      )}
+      {stopped.length > 0 && (
+        <p class="soft">Runs the model did not finish by itself: {stopped.join(', ')}.</p>
+      )}
       <div class="score-body">
         <table>
           <caption class="hidden">Tasks passed by {model} in each version</caption>

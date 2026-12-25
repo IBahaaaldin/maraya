@@ -236,7 +236,12 @@ export const shop: SiteLogic<ShopState, ShopAction> = {
       case 'add': {
         const { size, finish, quantity } = s.draft;
         const line = { product: s.product, size, finish, quantity };
-        return { ...s, page: 'cart', record: record({ cart: [...s.record.cart, line] }) };
+        const { cart } = s.record;
+        const same = (l: Line) => l.product === s.product && l.size === size && l.finish === finish;
+        const next = cart.some(same)
+          ? cart.map((l) => (same(l) ? { ...l, quantity: l.quantity + quantity } : l))
+          : [...cart, line];
+        return { ...s, page: 'cart', record: record({ cart: next }) };
       }
       case 'quantity':
         return {

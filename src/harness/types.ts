@@ -22,6 +22,10 @@ export interface Reply {
   /** A call the harness could not read, told back to the model. */
   invalid?: string;
   refused?: boolean;
+  /** The answer was longer than allowed and stopped in the middle. */
+  cutOff?: boolean;
+  /** The exact model that answered, as the service names it. */
+  served?: string;
   usage: Usage;
 }
 
@@ -42,10 +46,14 @@ export interface Step {
   scroll: number;
 }
 
-export type Ending = 'done' | 'step-limit' | 'no-action' | 'refused';
+export type Ending = 'done' | 'step-limit' | 'no-action' | 'refused' | 'cut-off';
 
 export interface Run {
   model: string;
+  /** Fingerprint of the sites and the harness. */
+  version: string;
+  /** The models that answered, as the service names them. */
+  served: string[];
   task: string;
   lang: Lang;
   dir: Dir;

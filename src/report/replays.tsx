@@ -13,6 +13,7 @@ const ENDINGS = {
   'step-limit': 'ran out of steps',
   'no-action': 'stopped acting',
   refused: 'refused',
+  'cut-off': 'was cut off',
 };
 const PACE = 900;
 
@@ -46,13 +47,15 @@ export function Replays({ models }: { models: ModelResult[] }) {
   const [model, setModel] = useState(sorted[0]!);
   const [id, setId] = useState('clinic-book');
   const [runs, setRuns] = useState<Record<string, Run>>({});
+  const [rep, setRep] = useState(1);
   const [at, setAt] = useState(1);
   const [playing, setPlaying] = useState(false);
   const task = findTask(id)!;
+  const reps = Math.max(...model.runs.map((r) => r.rep));
 
   useEffect(() => {
     let current = true;
-    const lines = model.runs.filter((r) => r.task === id && r.rep === 1);
+    const lines = model.runs.filter((r) => r.task === id && r.rep === rep);
     Promise.all(lines.map((r) => FILES[`../../results/${r.file}.json`]!())).then((loaded) => {
       if (!current) return;
       setRuns(Object.fromEntries(loaded.map((r) => [conditionId(r), r])));
@@ -61,7 +64,7 @@ export function Replays({ models }: { models: ModelResult[] }) {
     return () => {
       current = false;
     };
-  }, [model, id]);
+  }, [model, id, rep]);
 
   const longest = Math.max(1, ...Object.values(runs).map((r) => r.steps.length)) + 1;
   useEffect(() => {
@@ -91,7 +94,10 @@ export function Replays({ models }: { models: ModelResult[] }) {
           <span>Player</span>
           <select
             value={model.model}
-            onChange={(e) => setModel(models.find((m) => m.model === e.currentTarget.value)!)}
+            onChange={(e) => {
+              setModel(models.find((m) => m.model === e.currentTarget.value)!);
+              setRep(1);
+            }}
           >
             {sorted.map((m) => (
               <option key={m.model} value={m.model}>
@@ -100,6 +106,18 @@ export function Replays({ models }: { models: ModelResult[] }) {
             ))}
           </select>
         </label>
+        {reps > 1 && (
+          <label class="pick">
+            <span>Try</span>
+            <select value={rep} onChange={(e) => setRep(Number(e.currentTarget.value))}>
+              {Array.from({ length: reps }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <TaskPicker value={id} onPick={setId} />
       </div>
       <div class="scrub">

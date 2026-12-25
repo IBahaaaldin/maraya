@@ -1,5 +1,5 @@
 /** Bawaba: a portal for government services. */
-import { dateName, money, type SiteLogic, type Text } from './core.ts';
+import { dateName, money, type SiteLogic, type Text, westernDigits } from './core.ts';
 import {
   Button,
   Check,
@@ -111,7 +111,8 @@ export type GovAction =
   | { type: 'permit'; set: Partial<GovState['permit']> }
   | { type: 'apply' };
 
-const plateOk = (plate: string) => /^\d{5}$/.test(plate.trim());
+const readPlate = (plate: string) => westernDigits(plate).trim();
+const plateOk = (plate: string) => /^\d{5}$/.test(readPlate(plate));
 
 export const gov: SiteLogic<GovState, GovAction> = {
   id: 'gov',
@@ -176,7 +177,7 @@ export const gov: SiteLogic<GovState, GovAction> = {
       case 'apply': {
         const { months, zone, plate } = s.permit;
         if (!zone || !plateOk(plate)) return s;
-        return save({ permits: [...s.record.permits, { months, zone, plate: plate.trim() }] });
+        return save({ permits: [...s.record.permits, { months, zone, plate: readPlate(plate) }] });
       }
     }
   },

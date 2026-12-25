@@ -110,9 +110,12 @@ export function weekday(date: string): number {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
 
-/** Reads a typed amount. Accepts commas and Arabic-Indic digits. */
+/** Turns Arabic-Indic digits into 0-9, so that either kind can be typed anywhere. */
+export const westernDigits = (text: string) =>
+  text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+
+/** Reads a typed amount. Accepts commas. */
 export function toNumber(text: string): number {
-  const western = text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  const clean = western.replace(/[,٬\s]/g, '');
+  const clean = westernDigits(text).replace(/[,٬\s]/g, '');
   return /^\d+$/.test(clean) ? Number(clean) : Number.NaN;
 }

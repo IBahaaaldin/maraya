@@ -30,7 +30,8 @@ A player that clicks at random passes 0 of 80 runs.
 - **Twenty tasks**, such as "Move your dentist appointment to 7 January 2027 at 16:00".
 - **Grading by code.** The saved data must match the correct answer exactly. One extra item is a failure.
 - **Mirror misses**: clicks that hit nothing, where the same point on the other side of the page would have
-  hit a control. They show when an agent acts as if the page were not mirrored.
+  hit a control. They catch some of the clicks an agent makes as if the page were not
+  mirrored. A click that lands on a different control is not counted.
 - **Replays** of every run, rebuilt from the recorded actions on the real site.
 
 The agent sees screenshots only. Its instructions never mention Arabic or direction.
@@ -68,7 +69,9 @@ MARAYA_BASE_URL=http://localhost:11434/v1 npm run bench -- --model your-model
 ```
 
 Each finished run is one file in `results/`. Run the same command again to continue where it stopped. The
-budget is a stop signal: runs already in progress still finish. It works only for models with a known price.
+budget counts everything a model has cost so far, but runs already in progress still finish, and it works only
+for models with a known price. Set a spending limit with the provider too. Runs from different versions of the
+benchmark are never mixed.
 
 `npm run check` runs the linter, the type checker and all tests. To use your installed Chrome instead of the
 downloaded one, set `MARAYA_BROWSER=chrome`.
@@ -89,7 +92,7 @@ apart from one pair of text alignment rules for each direction.
 ## Limits
 
 The sites are small and tidy, so gaps on real Arabic sites may be larger. Twenty tasks can only show large
-effects, so every number comes with its 95% interval. Dialects and Arabic-Indic digits are not covered.
+effects, so every effect comes with its 95% interval and a test against chance. Dialects and Arabic-Indic digits are not covered.
 
 ## Licence
 
