@@ -1,9 +1,10 @@
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vitest/config';
+import { results } from './src/report/results.plugin.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [preact()],
+  plugins: [preact(), results()],
   // Bundled up front: finding these late would load Preact twice on the first page.
   optimizeDeps: {
     entries: ['site.html', 'index.html'],

@@ -30,8 +30,10 @@ Four sites (a shop, a clinic, a government portal, a bank), five tasks each: 20 
 - The same data, prices, dates and task steps. The date inside every site is fixed.
 - One font family that covers both scripts, and Western digits (0-9), which UAE sites commonly use.
 - A 1280 x 800 window. The agent sees screenshots only: no page code, no labels.
-- The same tools, step limit and system prompt for every model. The prompt never mentions Arabic,
+- The same tools, step limit (30) and system prompt for every model. The prompt never mentions Arabic,
   mirroring or direction.
+- No fallback to another model. If a model refuses, that run is a refusal and counts as a failure. A fault in
+  the network is not a run: nothing is saved and it is tried again.
 
 ## Measures
 
@@ -65,6 +67,17 @@ These run in the test suite:
 - **Not free:** doing nothing fails every task.
 - **Replay check:** a recorded run, played back, ends in the same final data.
 
+## Related work
+
+- [macOSWorld](https://arxiv.org/abs/2506.04135) tests agents on Mac apps in five languages, with a mirrored
+  interface in Arabic. Language and layout change together.
+- [X-WebAgentBench](https://arxiv.org/abs/2505.15372) includes Arabic on a shopping site that agents read as
+  text, so the layout plays no part.
+- [LoWAgent](https://arxiv.org/abs/2610.27205) covers low-resource languages on the web, including Urdu. It
+  has no variable for direction.
+
+As far as these three papers say, none changes the direction of a page while keeping its language the same.
+
 ## Limits
 
 - The sites are small and invented. They are cleaner than real Arabic sites, so real gaps may be larger.
@@ -73,4 +86,9 @@ These run in the test suite:
 
 ## Changes since the first version
 
-None.
+All made before any model was run.
+
+- Set the step limit to 30. The longest scripted solution needs 10 actions.
+- Wrote down how refusals and network faults are counted.
+- Added a player that clicks at random, to show how many mirror misses happen by chance.
+- Added related work.

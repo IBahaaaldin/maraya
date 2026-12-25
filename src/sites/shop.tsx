@@ -371,7 +371,7 @@ export function ShopView({ s, send }: { s: ShopState; send(a: ShopAction): void 
   const count = s.record.cart.reduce((n, l) => n + l.quantity, 0);
   return (
     <>
-      <header>
+      <div class="top">
         <strong class="brand">{t({ en: 'Nakhla', ar: 'نخلة' })}</strong>
         <nav>
           {CATEGORIES.map((id) => (
@@ -391,8 +391,8 @@ export function ShopView({ s, send }: { s: ShopState; send(a: ShopAction): void 
         <Button c="nav:cart" onClick={() => send({ type: 'go', page: 'cart' })}>
           {`${t(W.cart)} (${count})`}
         </Button>
-      </header>
-      <main>
+      </div>
+      <div class="body">
         {s.page === 'list' && <List s={s} send={send} />}
         {s.page === 'product' && <Detail s={s} send={send} />}
         {s.page === 'cart' && <Cart s={s} send={send} />}
@@ -429,7 +429,7 @@ export function ShopView({ s, send }: { s: ShopState; send(a: ShopAction): void 
             </Button>
           </section>
         )}
-      </main>
+      </div>
     </>
   );
 }

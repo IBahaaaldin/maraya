@@ -25,6 +25,7 @@
     {
       "includes": [
         "src/sites/registry.tsx",
+        "src/sites/tasks.ts",
         "src/sites/main.tsx",
         "src/harness/**",
         "test/**",

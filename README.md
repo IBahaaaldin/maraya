@@ -1,0 +1,96 @@
+# Maraya (مرايا)
+
+**Can AI agents use Arabic websites? If not, is it the language or the layout?**
+
+[**Try it live**](https://ibahaaaldin.github.io/maraya/) · [Experiment design](docs/DESIGN.md)
+
+![One booking task done in four versions of the same clinic site at once. The pointers in the left and right versions move as mirror images.](docs/media/demo.gif)
+
+An Arabic site differs from an English one in two ways: the words are Arabic, and the whole page is mirrored.
+"Next" points left, sliders fill from the right, calendars start on the right. When an agent fails on such a
+site, you cannot tell which change broke it, because the two always come together.
+
+Maraya (Arabic for "mirrors") builds the same site four times and changes one thing at a time:
+
+|             | Left to right          | Right to left         |
+| ----------- | ---------------------- | --------------------- |
+| **English** | the usual English site | English, mirrored     |
+| **Arabic**  | Arabic, not mirrored   | the usual Arabic site |
+
+## Results
+
+**No AI model has been run yet.** The [design](docs/DESIGN.md) was written first, so that results cannot
+shape it. A result of "no difference" will be published too.
+
+A player that clicks at random passes 0 of 80 runs.
+
+## What is in it
+
+- **Four sites**: a shop, a clinic, a government portal and a bank, each in all four versions.
+- **Twenty tasks**, such as "Move your dentist appointment to 7 January 2027 at 16:00".
+- **Grading by code.** The saved data must match the correct answer exactly. One extra item is a failure.
+- **Mirror misses**: clicks that hit nothing, where the same point on the other side of the page would have
+  hit a control. They show when an agent acts as if the page were not mirrored.
+- **Replays** of every run, rebuilt from the recorded actions on the real site.
+
+The agent sees screenshots only. Its instructions never mention Arabic or direction.
+
+## Can you trust the test?
+
+The test suite checks the benchmark itself, on every task:
+
+- Every control in a mirrored page is the exact reflection of its twin, at every step.
+- A scripted player finishes every task in every version with a real mouse and keyboard.
+- Doing nothing fails.
+- A replay ends with exactly the same data as the run.
+
+## Run it
+
+You need Node 22.18 or newer.
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+Test a model:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+npm run bench -- --model claude-haiku-5-5 --reps 3 --budget 5
+```
+
+Any service with an OpenAI-style chat endpoint works too, including models on your own computer:
+
+```bash
+MARAYA_BASE_URL=http://localhost:11434/v1 npm run bench -- --model your-model
+```
+
+Each finished run is one file in `results/`. Run the same command again to continue where it stopped. The
+budget is a stop signal: runs already in progress still finish. It works only for models with a known price.
+
+`npm run check` runs the linter, the type checker and all tests. To use your installed Chrome instead of the
+downloaded one, set `MARAYA_BROWSER=chrome`.
+
+## How it is built
+
+| Folder        | What it does                                                               |
+| ------------- | -------------------------------------------------------------------------- |
+| `src/sites`   | The four sites. Each is a pure function from actions to data, plus a view. |
+| `src/harness` | Runs an agent in a real browser, grades it, and computes the statistics.   |
+| `src/report`  | The website.                                                               |
+| `test`        | Checks on the sites, the harness and the website.                          |
+
+The page is drawn from the data alone and the data comes from the list of actions alone. That is why a replay
+is exact and needs no video. Direction comes from one `dir` attribute: the styles never say left or right,
+apart from one pair of text alignment rules for each direction.
+
+## Limits
+
+The sites are small and tidy, so gaps on real Arabic sites may be larger. Twenty tasks can only show large
+effects, so every number comes with its 95% interval. Dialects and Arabic-Indic digits are not covered.
+
+## Licence
+
+[MIT](LICENSE). All shops, people and money on the test sites are invented.

@@ -241,7 +241,7 @@ export function BankView({ s, send }: Props) {
         page={s.page}
         onGo={(page) => send({ type: 'go', page })}
       />
-      <main>
+      <div class="body">
         {s.page === 'accounts' && (
           <section class="stack">
             <h1>{t(PAGES.accounts)}</h1>
@@ -261,7 +261,7 @@ export function BankView({ s, send }: Props) {
             onBack={() => send({ type: 'go', page: 'accounts' })}
           />
         )}
-      </main>
+      </div>
     </>
   );
 }

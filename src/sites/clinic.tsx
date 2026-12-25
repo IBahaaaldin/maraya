@@ -274,7 +274,7 @@ export function ClinicView({ s, send }: Props) {
         page={s.page}
         onGo={(page) => send({ type: 'go', page })}
       />
-      <main>
+      <div class="body">
         {s.page === 'doctors' && <Doctors s={s} send={send} />}
         {s.page === 'pick' && <Pick s={s} send={send} />}
         {s.page === 'visits' && <Visits s={s} send={send} />}
@@ -286,7 +286,7 @@ export function ClinicView({ s, send }: Props) {
             onBack={() => send({ type: 'go', page: 'doctors' })}
           />
         )}
-      </main>
+      </div>
     </>
   );
 }

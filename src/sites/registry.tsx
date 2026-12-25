@@ -1,8 +1,6 @@
 /** Every site and task in one place. */
 import type { ComponentType } from 'preact';
-import { bankTasks } from './bank.tasks.ts';
 import { BankView, bank } from './bank.tsx';
-import { clinicTasks } from './clinic.tasks.ts';
 import { ClinicView, clinic } from './clinic.tsx';
 import {
   type Action,
@@ -13,9 +11,7 @@ import {
   start,
   step,
 } from './core.ts';
-import { govTasks } from './gov.tasks.ts';
 import { GovView, gov } from './gov.tsx';
-import { shopTasks } from './shop.tasks.ts';
 import { ShopView, shop } from './shop.tsx';
 import { differences, type Task } from './task.ts';
 
@@ -32,9 +28,7 @@ export const SITES: Record<SiteId, Site> = {
   bank: { logic: bank, View: BankView },
 };
 
-export const TASKS: Task<any, any>[] = [...shopTasks, ...clinicTasks, ...govTasks, ...bankTasks];
-
-export const findTask = (id: string) => TASKS.find((t) => t.id === id);
+export { findTask, TASKS } from './tasks.ts';
 
 /** The state a run begins with. */
 export function begin(task: Task<any, any>): Shell<any> {

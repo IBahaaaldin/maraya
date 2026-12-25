@@ -413,7 +413,7 @@ export function Header<P extends string>(props: {
 }) {
   const { t } = useUi();
   return (
-    <header>
+    <div class="top">
       <strong class="brand">{props.brand}</strong>
       <nav>
         {(Object.keys(props.pages) as P[]).map((id) => (
@@ -422,7 +422,7 @@ export function Header<P extends string>(props: {
           </Button>
         ))}
       </nav>
-    </header>
+    </div>
   );
 }
 

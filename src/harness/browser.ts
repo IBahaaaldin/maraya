@@ -11,6 +11,8 @@ import {
 
 export interface Studio {
   open(task: string, condition: Condition): Promise<Page>;
+  /** Opens any other page of the project. */
+  visit(path: string, viewport: { width: number; height: number }): Promise<Page>;
   close(): Promise<void>;
 }
 
@@ -29,6 +31,12 @@ export async function openStudio(): Promise<Studio> {
       const page = await context.newPage();
       await page.goto(`${base}site.html?task=${task}&lang=${lang}&dir=${dir}`);
       await page.waitForSelector('html[data-ready=yes]');
+      return page;
+    },
+    async visit(path, viewport) {
+      const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      await page.goto(base + path);
       return page;
     },
     async close() {

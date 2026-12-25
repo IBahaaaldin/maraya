@@ -249,7 +249,7 @@ export function GovView({ s, send }: Props) {
         page={s.page}
         onGo={(page) => send({ type: 'go', page })}
       />
-      <main>
+      <div class="body">
         {s.page === 'home' && (
           <section class="stack">
             <h1>{t(PAGES.home)}</h1>
@@ -274,7 +274,7 @@ export function GovView({ s, send }: Props) {
             onBack={() => send({ type: 'go', page: 'home' })}
           />
         )}
-      </main>
+      </div>
     </>
   );
 }
