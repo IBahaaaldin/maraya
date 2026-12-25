@@ -3,22 +3,30 @@
  * on your own computer through Ollama or vLLM.
  */
 import { setTimeout as wait } from 'node:timers/promises';
-import { readCall, SYSTEM, TOOLS } from './tools.ts';
+import { type Coordinates, readCall, systemFor, toolsFor } from './tools.ts';
 import type { Agent, Reply } from './types.ts';
 
 export interface Endpoint {
   url: string;
   key?: string;
+  coordinates?: Coordinates;
+  /** How much the model should think, for services that take it. */
+  effort?: string;
 }
 
-const RETRIES = 4;
+const RETRIES = 8;
+const LONGEST_WAIT = 60_000;
 
-export function compatible(model: string, { url, key }: Endpoint, pause = 1000): Agent {
+export function compatible(
+  model: string,
+  { url, key, coordinates = 'pixels', effort }: Endpoint,
+  pause = 1000,
+): Agent {
   const picture = (data: string) => ({
     type: 'image_url',
     image_url: { url: `data:image/png;base64,${data}` },
   });
-  const messages: object[] = [{ role: 'system', content: SYSTEM }];
+  const messages: object[] = [{ role: 'system', content: systemFor(coordinates) }];
   let pending: string | null = null;
 
   /** One request. Null means a fault that may pass. */
@@ -48,7 +56,7 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
           : 'the service cannot be reached';
         throw new Error(`${model}: ${reason}`);
       }
-      await wait(pause * 2 ** attempt);
+      await wait(Math.min(LONGEST_WAIT, pause * 2 ** attempt));
     }
   }
 
@@ -57,19 +65,24 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
       model,
       messages,
       parallel_tool_calls: false,
-      tools: TOOLS.map(({ name, description, schema }) => ({
+      ...(effort ? { reasoning_effort: effort } : {}),
+      tools: toolsFor(coordinates).map(({ name, description, schema }) => ({
         type: 'function',
         function: { name, description, parameters: schema },
       })),
     });
     const message = answer.choices[0].message;
     const use = message.tool_calls?.[0];
+    // Sent back exactly as it came: Gemini puts a signature in it and rejects a call without one.
     // Some services ignore `parallel_tool_calls`. Only the first call is run, so only it is kept.
     messages.push(use ? { ...message, tool_calls: [use] } : message);
     const cacheRead = answer.usage?.prompt_tokens_details?.cached_tokens ?? 0;
+    const prompt = answer.usage?.prompt_tokens ?? 0;
+    const written = answer.usage?.completion_tokens ?? 0;
     const usage = {
-      input: (answer.usage?.prompt_tokens ?? 0) - cacheRead,
-      output: answer.usage?.completion_tokens ?? 0,
+      input: prompt - cacheRead,
+      // Some services leave thinking out of `completion_tokens` but bill it. The total has it.
+      output: Math.max(written, (answer.usage?.total_tokens ?? 0) - prompt),
       cacheRead,
       cacheWrite: 0,
     };
@@ -86,7 +99,7 @@ export function compatible(model: string, { url, key }: Endpoint, pause = 1000):
     } catch {
       return { call: null, invalid: 'The arguments were not valid JSON.', usage, served };
     }
-    const call = readCall(use.function.name, input);
+    const call = readCall(use.function.name, input, coordinates);
     return typeof call === 'string'
       ? { call: null, invalid: call, usage, served }
       : { call, usage, served };

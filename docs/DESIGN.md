@@ -36,7 +36,7 @@ Four sites (a shop, a clinic, a government portal, a bank), five tasks each: 20 
 - A run that ends without calling `done` (out of steps, no action, or an answer that was cut off) is still
   graded on its data, so it can pass. Refused and cut-off runs are also reported for each version.
 - A fault in the network is not a run. Nothing is saved, and the next command does it again.
-- Claude models run at `medium` effort. Other services use their own default, which is not always comparable.
+- Claude and Gemini models run at `medium` effort. Other services use their own default, which is not always comparable.
 
 ## Measures
 
@@ -99,8 +99,8 @@ As far as these three papers say, none changes the direction of a page while kee
 - The sites are small and invented. They are cleaner than real Arabic sites, so real gaps may be larger.
 - Language covers reading the page and understanding the instruction. This design does not separate those two.
 - The system prompt, the tool descriptions and the error messages are in English in all four versions.
-- Some services shrink images before the model sees them, which can shift its clicks. Check that a model can
-  click accurately before trusting its scores.
+- Claude names points in pixels, Gemini on a grid from 0 to 1000. Each gets the kind it was trained on, so the
+  prompt differs in that one sentence. An aim check must show that a model clicks accurately before it is scored.
 - The Arabic was written with the help of AI and checked twice by AI. No native speaker has reviewed it.
 - Dialects, Arabic-Indic digits and poorly mirrored sites are not covered.
 
@@ -115,4 +115,5 @@ All made before any model was run.
 - After an independent review: added the significance tests, the Arabic layout estimate and the rule for
   comparing steps; made "earliest appointment" in `clinic-find` unambiguous; merged equal items in the cart;
   accepted Arabic-Indic digits everywhere; stamped every run with a version.
+- Added Gemini, the grid for its points, and the aim check.
 - Corrected five Arabic phrases after a second language check.

@@ -171,6 +171,13 @@ test('random play stops at the step limit and can be repeated', async () => {
   expect(b.steps).toEqual(a.steps);
 });
 
+test('a grid from 0 to 1000 is turned into pixels', () => {
+  const at = (x: number, y: number) => readCall('click', { x, y }, 'thousand');
+  expect(at(500, 500)).toEqual({ name: 'click', x: 640, y: 400 });
+  expect(at(1000, 1000)).toEqual({ name: 'click', x: 1279, y: 799 });
+  expect(at(1200, 5)).toMatch('between 0 and 1000');
+});
+
 test('unusable calls get a reason', () => {
   expect(readCall('fly', {})).toMatch('no tool');
   expect(readCall('click', { x: 1 })).toMatch('y must be a number');

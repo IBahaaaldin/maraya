@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CONDITIONS, type Condition, conditionId } from '../sites/core.ts';
 import { findTask, TASKS } from '../sites/registry.tsx';
+import { checkAim } from './aim.ts';
 import { openStudio } from './browser.ts';
 import { agentFor, costOf } from './models.ts';
 import { runTask } from './run.ts';
@@ -13,8 +14,9 @@ import { benchmarkVersion } from './version.ts';
 
 const HELP = `Usage: npm run bench -- --model <name> [options]
 
-  --model    A Claude model, "random", or a name your MARAYA_BASE_URL service knows
+  --model    A Claude or Gemini model, "random", or a name your MARAYA_BASE_URL service knows
   --tasks    Only tasks whose name starts with this, for example "shop"
+  --aim      Only check that the model can click where it means to. Do this first
   --reps     Tries per task and version (default 1)
   --budget   Stop starting new runs when this model has cost this many US dollars in total,
              earlier runs included (default 5)
@@ -31,6 +33,7 @@ const { values: args } = parseArgs({
     budget: { type: 'string', default: '5' },
     workers: { type: 'string', default: '4' },
     out: { type: 'string', default: 'results' },
+    aim: { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
 });
@@ -42,6 +45,7 @@ const whole = (name: 'reps' | 'workers') => {
 };
 
 async function main() {
+  if (existsSync('.env')) process.loadEnvFile('.env');
   const { model } = args;
   if (args.help || !model) {
     console.log(HELP);
@@ -53,6 +57,8 @@ async function main() {
   const tasks = TASKS.filter((t) => t.id.startsWith(args.tasks));
   if (!tasks.length) throw new Error(`No task starts with "${args.tasks}".`);
   agentFor(model, ''); // Fails here, before the browser starts, when something is not set up.
+
+  if (args.aim) return checkAim(model);
 
   const folder = join(args.out, model.replaceAll(/[^\w.-]/g, '_'));
   mkdirSync(folder, { recursive: true });

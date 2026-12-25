@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { readCall, SYSTEM, TOOLS } from './tools.ts';
+import { readCall, systemFor, toolsFor } from './tools.ts';
 import type { Agent, Reply } from './types.ts';
 
 const picture = (data: string): Anthropic.ImageBlockParam => ({
@@ -19,11 +19,11 @@ export function claude(model: string, client = new Anthropic({ maxRetries: 5 }))
     const response = await client.messages.create({
       model,
       max_tokens: 16_000,
-      system: SYSTEM,
+      system: systemFor('pixels'),
       output_config: { effort: 'medium' },
       cache_control: { type: 'ephemeral' },
       tool_choice: { type: 'auto', disable_parallel_tool_use: true },
-      tools: TOOLS.map(({ name, description, schema }) => ({
+      tools: toolsFor('pixels').map(({ name, description, schema }) => ({
         name,
         description,
         input_schema: schema,

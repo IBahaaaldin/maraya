@@ -62,6 +62,13 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 npm run bench -- --model claude-haiku-5-5 --reps 3 --budget 5
 ```
 
+For a Gemini model, put `GEMINI_API_KEY=your-key` in a file called `.env`. First check that the model clicks where
+it means to:
+
+```bash
+npm run bench -- --model gemini-helium --aim
+```
+
 Any service with an OpenAI-style chat endpoint works too, including models on your own computer:
 
 ```bash
