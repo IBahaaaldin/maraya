@@ -101,8 +101,7 @@ As far as these three papers say, none changes the direction of a page while kee
 - The system prompt, the tool descriptions and the error messages are in English in all four versions.
 - Some services shrink images before the model sees them, which can shift its clicks. Check that a model can
   click accurately before trusting its scores.
-- The Arabic was written with the help of AI and checked by an AI reviewer. A native speaker's review of all
-  twenty instructions is still to be done.
+- The Arabic was written with the help of AI and checked twice by AI. No native speaker has reviewed it.
 - Dialects, Arabic-Indic digits and poorly mirrored sites are not covered.
 
 ## Changes since the first version
@@ -116,3 +115,4 @@ All made before any model was run.
 - After an independent review: added the significance tests, the Arabic layout estimate and the rule for
   comparing steps; made "earliest appointment" in `clinic-find` unambiguous; merged equal items in the cart;
   accepted Arabic-Indic digits everywhere; stamped every run with a version.
+- Corrected five Arabic phrases after a second language check.

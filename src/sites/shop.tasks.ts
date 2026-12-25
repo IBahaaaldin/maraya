@@ -36,7 +36,7 @@ export const shopTasks: Task<ShopRecord, ShopAction>[] = [
     directional: true,
     instruction: {
       en: 'Order 2 olive wood trays, size large, walnut finish. Have them delivered on 10 December 2026.',
-      ar: 'اطلب صينيتين من خشب الزيتون، المقاس كبير واللون جوزي. اختر التوصيل في 10 ديسمبر 2026.',
+      ar: 'اطلب صينيتين من خشب الزيتون، بمقاس كبير ولون جوزي. اختر التوصيل في 10 ديسمبر 2026.',
     },
     goal: (r) => ({
       ...r,

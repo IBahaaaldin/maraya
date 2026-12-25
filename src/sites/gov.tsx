@@ -23,7 +23,7 @@ const FINES = [
 ] as const;
 const KINDS = {
   speed: { en: 'Speeding', ar: 'تجاوز السرعة' },
-  parking: { en: 'Parking', ar: 'موقف مخالف' },
+  parking: { en: 'Parking', ar: 'مخالفة مواقف' },
   phone: { en: 'Phone while driving', ar: 'استخدام الهاتف أثناء القيادة' },
 } satisfies Record<string, Text>;
 
@@ -212,7 +212,7 @@ const W = {
   choose: { en: 'Choose', ar: 'اختر' },
   sendAppeal: { en: 'Send appeal', ar: 'إرسال الاعتراض' },
   step: { en: 'Step', ar: 'الخطوة' },
-  years: { en: 'Renew for how many years?', ar: 'كم سنة تريد التجديد؟' },
+  years: { en: 'Renew for how many years?', ar: 'لكم سنة تريد التجديد؟' },
   activity: { en: 'Add an activity', ar: 'أضف نشاطاً' },
   delivery: { en: 'How should we send it?', ar: 'كيف نرسلها إليك؟' },
   post: { en: 'By post', ar: 'بالبريد' },

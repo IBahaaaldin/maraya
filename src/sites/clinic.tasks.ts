@@ -61,7 +61,7 @@ export const clinicTasks: Task<ClinicRecord, ClinicAction>[] = [
     directional: false,
     instruction: {
       en: 'You have two appointments with Dr. Omar Nasser. Cancel the later one and keep everything else.',
-      ar: 'لديك موعدان مع د. عمر ناصر. ألغِ الموعد الأبعد وأبقِ كل شيء آخر كما هو.',
+      ar: 'لديك موعدان مع د. عمر ناصر. ألغِ الموعد الأبعد تاريخاً وأبقِ كل شيء آخر كما هو.',
     },
     goal: (r) => ({
       ...r,
@@ -75,7 +75,7 @@ export const clinicTasks: Task<ClinicRecord, ClinicAction>[] = [
     directional: false,
     instruction: {
       en: "Find a children's doctor who speaks Hindi and book the earliest of that doctor's next appointments.",
-      ar: 'ابحث عن طبيب أطفال يتحدث الهندية، واحجز الأبكر بين أقرب المواعيد لديه.',
+      ar: 'ابحث عن طبيب أطفال يتحدث الهندية، واحجز أبكر موعد من أقرب المواعيد لديه.',
     },
     goal: (r) => ({ ...r, visits: [...r.visits, booked('priya', '2026-11-04', '09:00')] }),
     solution: tap('specialty', 'specialty:children', 'quick:priya:2026-11-04'),
