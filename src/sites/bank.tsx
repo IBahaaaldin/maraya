@@ -222,7 +222,7 @@ const W = {
   abroad: { en: 'Use abroad', ar: 'الاستخدام في الخارج' },
   cash: { en: 'Cash machines', ar: 'أجهزة الصراف' },
   save: { en: 'Save changes', ar: 'حفظ التغييرات' },
-  report: { en: 'Not mine', ar: 'لست أنا' },
+  report: { en: 'Not mine', ar: 'ليست لي' },
   done: { en: 'Done. Your request is complete.', ar: 'تم تنفيذ طلبك.' },
   back: { en: 'Back to accounts', ar: 'العودة إلى الحسابات' },
 } satisfies Record<string, Text>;

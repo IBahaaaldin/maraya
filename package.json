@@ -18,8 +18,19 @@
     "@biomejs/biome": "^2.6.12",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "bench": "tsx src/harness/cli.ts",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "npm run lint && tsc && npm test"
   }
 }

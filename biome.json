@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!dist", "!coverage", "!runs", "!docs/media", "!public/results"]
+    "includes": ["**", "!dist", "!coverage", "!runs", "!docs/media", "!results"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -27,6 +27,7 @@
         "src/sites/registry.tsx",
         "src/sites/main.tsx",
         "src/harness/**",
+        "test/**",
         "src/report/**"
       ],
       "linter": {
