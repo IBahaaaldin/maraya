@@ -397,7 +397,6 @@ export function Calendar(props: {
               {Number(date.slice(8))}
             </button>
           ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: blank cells never move
             <i key={`blank-${i}`} />
           ),
         )}
