@@ -2,7 +2,7 @@
 
 **Can AI agents use Arabic websites? If not, is it the language or the layout?**
 
-[**Try it live**](https://ibahaaaldin.github.io/maraya/) · [Experiment design](docs/DESIGN.md)
+[**Try it live**](https://ibahaaaldin.github.io/maraya/) · [**Test your own model**](https://ibahaaaldin.github.io/maraya/live.html) · [Experiment design](docs/DESIGN.md)
 
 ![One booking task done in four versions of the same clinic site at once. The pointers in the left and right versions move as mirror images.](docs/media/demo.gif)
 
@@ -45,6 +45,15 @@ The test suite checks the benchmark itself, on every task:
 - Doing nothing fails.
 - A replay ends with exactly the same data as the run.
 
+## Test your own model in the browser
+
+On [this page](https://ibahaaaldin.github.io/maraya/live.html) you add your own Gemini or Claude key and watch the
+model do a task. The key goes only from your browser to Google or Anthropic. It is not saved, and this project has
+no server that could receive it. The page's security policy blocks connections to anyone else.
+
+One run there is a demonstration, not a score. A web page has no real mouse, so the page imitates one, and the
+picture is drawn by the page itself. Use the benchmark below to measure a model.
+
 ## Run it
 
 You need Node 22.18 or newer.
@@ -62,7 +71,8 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 npm run bench -- --model claude-haiku-5-5 --reps 3 --budget 5
 ```
 
-For a Gemini model, put `GEMINI_API_KEY=your-key` in a file called `.env`. First check that the model clicks where
+Everyone uses their own key. For a Gemini model, put `GEMINI_API_KEY=your-key` in a file called `.env`, which git
+ignores. First check that the model clicks where
 it means to:
 
 ```bash

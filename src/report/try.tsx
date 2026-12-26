@@ -25,7 +25,7 @@ export function TaskPicker(props: { value: string; onPick(id: string): void }) {
   );
 }
 
-function Switch<T extends string>(props: {
+export function Switch<T extends string>(props: {
   label: string;
   kind: 'language' | 'layout';
   value: T;

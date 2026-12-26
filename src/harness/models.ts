@@ -23,6 +23,7 @@ const PRICES: Record<string, Price> = {
   'gemini-helium': { input: 1.5, output: 7.5, cacheRead: 0.075 },
   'gemini-4-hydrogen': { input: 1.5, output: 7.5, cacheRead: 0.075 },
   'gemini-3.8-flash': { input: 0.75 * flash, output: 3.75 * flash, cacheRead: 0.075 * flash },
+  'gemini-3.5-flash-lite': { input: 0.3, output: 2.5, cacheRead: 0.03 },
   random: { input: 0, output: 0, cacheRead: 0 },
 };
 /** Writing to the cache costs a quarter more than plain input. */

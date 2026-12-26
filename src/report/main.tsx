@@ -19,6 +19,7 @@ function Report() {
         <nav aria-label="Page">
           <a href="#results">Results</a>
           <a href="#try">Try it</a>
+          <a href="./live.html">Test a model</a>
           <a href="#method">Method</a>
           <a href={REPO}>GitHub</a>
         </nav>
@@ -46,6 +47,9 @@ function Report() {
             at any moment and your progress stays.
           </p>
           <Try />
+          <p>
+            Or <a href="./live.html">let your own AI model do it</a> and watch it work.
+          </p>
         </section>
 
         {results.length > 0 && (
