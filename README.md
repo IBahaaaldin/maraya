@@ -19,10 +19,27 @@ Maraya (Arabic for "mirrors") builds the same site four times and changes one th
 
 ## Results
 
-**No AI model has been run yet.** The [design](docs/DESIGN.md) was written first, so that results cannot
-shape it. A result of "no difference" will be published too.
+One model so far: **Gemini 3.5 Flash-Lite**, 20 tasks in four versions, one attempt each (80 runs, December 2026).
+It passed 74 of 80.
 
-A player that clicks at random passes 0 of 80 runs.
+| Tasks passed | Left to right | Right to left |
+| ------------ | ------------- | ------------- |
+| **English**  | 20 of 20      | 17 of 20      |
+| **Arabic**   | 18 of 20      | 19 of 20      |
+
+**No reliable effect on success, from language or from layout.** Arabic changed the success rate by 0 points (95%
+interval -12.5 to +12.5) and the mirrored layout by -5 points (-17.5 to +7.5). Both have p = 1.0 after correction.
+Twenty tasks and one attempt can only show large effects, so this does not prove that there is none.
+
+**The mirrored pages did draw clicks to the wrong side.** Mirror misses were 0 of 213 clicks on left-to-right pages
+and 37 of 312 on right-to-left pages. Of those 37, 28 were aimed at where a "previous" or "next" arrow would be if
+the page were not mirrored. They all come from 4 of the 20 tasks, and the design set no test for this measure, so
+treat it as an observation to follow up.
+
+A player that clicks at random passes 0 of 80 runs, and about 4% of its clicks count as mirror misses.
+
+The [design](docs/DESIGN.md) was written before any model was run. Every run can be replayed on the
+[website](https://ibahaaaldin.github.io/maraya/).
 
 ## What is in it
 

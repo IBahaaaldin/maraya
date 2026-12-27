@@ -5,8 +5,8 @@ import type { ModelResult } from './results.plugin.ts';
 
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 const points = (n: number) => {
-  const p = Math.round(n * 100);
-  return p === 0 ? '0' : p > 0 ? `+${p}` : `−${-p}`;
+  const size = Math.round(Math.abs(n) * 100);
+  return size === 0 ? '0' : `${n > 0 ? '+' : '−'}${size}`;
 };
 
 const ROWS = [
@@ -20,8 +20,12 @@ const ROWS = [
   { key: 'interaction', kind: 'extra', name: 'Extra layout effect in Arabic' },
 ] as const;
 
-/** An interval that leaves out zero is a real difference. Otherwise it may be chance. */
-const reading = (e: Estimate) => (e.high < 0 ? 'Worse' : e.low > 0 ? 'Better' : 'Could be chance');
+/** The test decides, not the interval, which is a little too narrow with twenty tasks. */
+const reading = (e: Estimate) => {
+  if (e.p === undefined) return 'Not tested';
+  if (e.p >= 0.05) return 'Could be chance';
+  return e.value < 0 ? 'Worse' : 'Better';
+};
 
 function Effects({ summary }: { summary: Summary }) {
   const rows = ROWS.flatMap((r) => (summary[r.key] ? [{ ...r, e: summary[r.key]! }] : []));
